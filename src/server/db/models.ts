@@ -41,7 +41,7 @@ export type SelectSection = z.infer<typeof selectSection>;
 ========================= */
 
 export const insertFile = createInsertSchema(file);
-export const selectFile = createSelectSchema(file);
+export const selectFile = createSelectSchema(file).omit({ transcript: true });
 
 export type InsertFile = z.infer<typeof insertFile>;
 export type SelectFile = z.infer<typeof selectFile>;

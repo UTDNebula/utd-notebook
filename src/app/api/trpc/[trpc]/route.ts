@@ -4,6 +4,8 @@ import { env } from '@src/env.mjs';
 import { appRouter } from '@src/server/api/root';
 import { createTRPCContext } from '@src/server/api/trpc';
 
+export const maxDuration = 300;
+
 const handler = (req: NextRequest) =>
   fetchRequestHandler({
     endpoint: '/api/trpc',

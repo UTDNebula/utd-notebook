@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { normalizePrefix } from '@src/lib/sections/section';
 import type { SectionEntry } from '@src/lib/sections/sectionEntry';
 import sectionsData from '@src/lib/sections/sections_data.json';
+import { fileColumnsWithoutTranscript } from '@src/server/db/schema/file';
 import { section } from '@src/server/db/schema/section';
 import { createTRPCRouter, publicProcedure } from '../trpc';
 
@@ -53,6 +54,7 @@ export const sectionRouter = createTRPCRouter({
       where: eq(section.id, input.id),
       with: {
         files: {
+          columns: fileColumnsWithoutTranscript,
           with: {
             author: true,
           },
@@ -73,6 +75,7 @@ export const sectionRouter = createTRPCRouter({
         ),
         with: {
           files: {
+            columns: fileColumnsWithoutTranscript,
             with: {
               author: true,
             },
@@ -95,6 +98,7 @@ export const sectionRouter = createTRPCRouter({
         ),
         with: {
           files: {
+            columns: fileColumnsWithoutTranscript,
             with: {
               author: true,
             },
@@ -121,6 +125,7 @@ export const sectionRouter = createTRPCRouter({
         ),
         with: {
           files: {
+            columns: fileColumnsWithoutTranscript,
             with: {
               author: true,
             },

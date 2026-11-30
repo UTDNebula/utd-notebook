@@ -1,10 +1,15 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq, ilike } from 'drizzle-orm';
+import { after } from 'next/server';
 import { z } from 'zod';
-import { getNoteFileUrl } from '@src/lib/note-files/noteFile';
+import { getNoteFileUrl, noteIdSchema } from '@src/lib/note-files/noteFile';
 import { createFileSchema, editFileSchema } from '@src/lib/schemas/note';
-import { file as files } from '@src/server/db/schema/file';
+import {
+  fileColumnsWithoutTranscript,
+  file as files,
+} from '@src/server/db/schema/file';
 import { section as sections } from '@src/server/db/schema/section';
+import { updateNoteTranscript } from '@src/server/ocr';
 import { callStorageAPI } from '@src/server/storage';
 import { createTRPCRouter, protectedProcedure, publicProcedure } from '../trpc';
 
@@ -24,6 +29,7 @@ export const fileRouter = createTRPCRouter({
     try {
       const byId = await ctx.db.query.file.findFirst({
         where: (file) => eq(file.id, id),
+        columns: fileColumnsWithoutTranscript,
         with: {
           section: true,
           author: {
@@ -51,6 +57,7 @@ export const fileRouter = createTRPCRouter({
       const files = await ctx.db.query.file.findMany({
         where: (file) => eq(file.authorId, authorId),
         orderBy: (file, { desc }) => [desc(file.updatedAt)],
+        columns: fileColumnsWithoutTranscript,
         with: {
           section: true,
           author: {
@@ -80,6 +87,7 @@ export const fileRouter = createTRPCRouter({
       const files = await ctx.db.query.file.findMany({
         where: (file) => eq(file.authorId, author.id),
         orderBy: (file, { desc }) => [desc(file.updatedAt)],
+        columns: fileColumnsWithoutTranscript,
         with: {
           section: true,
           author: {
@@ -195,6 +203,24 @@ export const fileRouter = createTRPCRouter({
         });
       return res[0]?.id;
     }),
+  transcribe: protectedProcedure
+    .input(z.object({ id: noteIdSchema }))
+    .mutation(async ({ input, ctx }) => {
+      const file = await ctx.db.query.file.findFirst({
+        where: (file) => eq(file.id, input.id),
+        columns: { authorId: true },
+      });
+
+      if (!file) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'File not found' });
+      }
+      if (file.authorId !== ctx.session.user.id) {
+        throw new TRPCError({ code: 'UNAUTHORIZED' });
+      }
+
+      after(() => updateNoteTranscript(input.id));
+      return { success: true };
+    }),
   delete: protectedProcedure
     .input(byIdSchema)
     .mutation(async ({ input, ctx }) => {
@@ -228,6 +254,7 @@ export const fileRouter = createTRPCRouter({
         orderBy: sortByDate
           ? (file, { desc }) => [desc(file.updatedAt)]
           : undefined,
+        columns: fileColumnsWithoutTranscript,
         with: {
           section: true,
           author: {

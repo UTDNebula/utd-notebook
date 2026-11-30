@@ -28,6 +28,7 @@ const server = z.object({
   NEBULA_API_STORAGE_BUCKET: z.string().min(1),
   NEBULA_API_KEY: z.string().min(1),
   NEBULA_API_STORAGE_KEY: z.string().min(1),
+  GEMINI_API_KEY: z.string().optional(),
 });
 
 /**
@@ -65,6 +66,7 @@ const processEnv = {
   NEBULA_API_STORAGE_BUCKET: clean(process.env.NEBULA_API_STORAGE_BUCKET),
   NEBULA_API_KEY: clean(process.env.NEBULA_API_KEY),
   NEBULA_API_STORAGE_KEY: clean(process.env.NEBULA_API_STORAGE_KEY),
+  GEMINI_API_KEY: clean(process.env.GEMINI_API_KEY),
 };
 
 // Don't touch the part below

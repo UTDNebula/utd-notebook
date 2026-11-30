@@ -1,5 +1,6 @@
 import 'server-only';
 import { addMinutes } from 'date-fns';
+import { MAX_NOTE_BYTES, NOTE_MIME_TYPE } from '@src/lib/note-files/noteFile';
 
 type GetPostResponse = {
   bucket: string;
@@ -84,4 +85,58 @@ export async function getUploadURL(objectId: string, type: string) {
   const data = (await res.json()) as APIResponse<string>;
 
   return data;
+}
+
+export type NotePdfResult =
+  | { ok: true; pdf: Uint8Array }
+  | { ok: false; reason: 'invalid' | 'too-large' | 'not-pdf' };
+
+export async function downloadNotePdf(
+  objectId: string,
+): Promise<NotePdfResult> {
+  const meta = await callStorageAPI('GET', objectId);
+  if (meta.message !== 'success' || meta.data.content_type !== NOTE_MIME_TYPE) {
+    return { ok: false, reason: 'invalid' };
+  }
+
+  // Ignore legacy publicUrl values and never follow redirects to other sites.
+  const upstream = await fetch(meta.data.public_url, {
+    redirect: 'error',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  });
+  const contentType = upstream.headers
+    .get('content-type')
+    ?.split(';')[0]
+    ?.trim();
+  if (!upstream.ok || contentType !== NOTE_MIME_TYPE || !upstream.body) {
+    await upstream.body?.cancel();
+    return { ok: false, reason: 'invalid' };
+  }
+
+  // Bound memory even if the storage response omits or lies about its length.
+  const reader = upstream.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_NOTE_BYTES) {
+      await reader.cancel();
+      return { ok: false, reason: 'too-large' };
+    }
+    chunks.push(value);
+  }
+
+  const pdf = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    pdf.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  if (new TextDecoder().decode(pdf.subarray(0, 5)) !== '%PDF-') {
+    return { ok: false, reason: 'not-pdf' };
+  }
+  return { ok: true, pdf };
 }

@@ -43,6 +43,7 @@ export default function CreateNoteForm() {
   const api = useTRPC();
   const createMutation = useMutation(api.file.create.mutationOptions());
   const updateMutation = useMutation(api.file.update.mutationOptions());
+  const transcribeMutation = useMutation(api.file.transcribe.mutationOptions());
   const uploadFile = useUploadToUploadURL();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -90,6 +91,7 @@ export default function CreateNoteForm() {
               file: selectedFile,
               fileName: newId,
             });
+            transcribeMutation.mutate({ id: newId });
             updateMutation.mutate(
               {
                 id: newId,

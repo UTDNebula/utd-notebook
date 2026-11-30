@@ -31,6 +31,7 @@ export default function EditNoteForm({
 }: EditNoteFormProps) {
   const api = useTRPC();
   const updateMutation = useMutation(api.file.update.mutationOptions());
+  const transcribeMutation = useMutation(api.file.transcribe.mutationOptions());
   const uploadFile = useUploadToUploadURL();
   const router = useRouter();
 
@@ -73,6 +74,7 @@ export default function EditNoteForm({
           file: selectedFile,
           fileName: existingFile.id,
         });
+        transcribeMutation.mutate({ id: existingFile.id });
       }
 
       return updateMutation.mutateAsync(

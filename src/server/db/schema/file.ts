@@ -33,6 +33,8 @@ export const file = pgTable(
 
     handwritten: boolean('handwritten').notNull().default(false),
 
+    transcript: text('transcript'),
+
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
   (t) => [
@@ -41,6 +43,8 @@ export const file = pgTable(
     index('file_by_section_idx').on(t.sectionId),
   ],
 );
+
+export const fileColumnsWithoutTranscript = { transcript: false } as const;
 
 export const fileRelations = relations(file, ({ one }) => ({
   author: one(userMetadata, {
