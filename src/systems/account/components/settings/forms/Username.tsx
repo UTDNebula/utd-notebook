@@ -2,8 +2,8 @@
 
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import WarningIcon from '@mui/icons-material/Warning';
-import { useStore } from '@tanstack/react-form';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useSelector } from '@tanstack/react-store';
 import { useEffect, useState } from 'react';
 import Panel from '@nebula-library/components/Panel';
 import { useAppForm } from '@src/lib/components/form/form';
@@ -13,6 +13,7 @@ import {
 } from '@src/lib/modules/snackbar/Snackbar';
 import { editUsernameSchema } from '@src/lib/schemas/account';
 import { useTRPC } from '@src/lib/trpc/react';
+import { authClient } from '@src/lib/utils/auth-client';
 import useDebounce from '@src/lib/utils/useDebounce';
 import { SelectUserMetadata } from '@src/server/db/models';
 
@@ -22,6 +23,7 @@ type UsernameProps = {
 
 export default function Username({ user }: UsernameProps) {
   const api = useTRPC();
+  const { refetch } = authClient.useSession();
 
   const editAccountMutation = useMutation(
     api.userMetadata.updateById.mutationOptions({
@@ -45,6 +47,7 @@ export default function Username({ user }: UsernameProps) {
         updateUser: { username: value.username },
       });
       if (updated) {
+        await refetch();
         setDefaultValues({ username: updated.username ?? '' });
         formApi.reset({ username: updated.username ?? '' });
       }
@@ -56,7 +59,7 @@ export default function Username({ user }: UsernameProps) {
 
   // Set to true when there is a zod error to prevent fetching
   const [simpleError, setSimpleError] = useState(false);
-  const input = useStore(form.store, (state) => state.values.username);
+  const input = useSelector(form.store, (state) => state.values.username);
   const debouncedSearch = useDebounce(input, 300);
   const { data: usernameExists, isFetching } = useQuery(
     api.userMetadata.usernameExists.queryOptions(
@@ -93,20 +96,21 @@ export default function Username({ user }: UsernameProps) {
 
     // Taken
     if (isNewUsername && usernameExists && !isFetchingOrWaiting) {
-      form.setFieldMeta('username', (prev) => {
-        if (prev.errorMap.onChange?.length) return prev;
-        return {
-          ...prev,
-          errorMap: {
-            onChange: [
-              ...(prev.errorMap.onChange || []),
-              { message: 'This username is already taken' },
-            ],
-          },
-          isValid: false,
-          isValidating: false,
-        };
-      });
+      form.setFieldMeta('username', (prev) => ({
+        ...prev,
+        errorMap: {
+          onChange: [
+            ...(prev.errorMap.onChange?.filter(
+              (err: { message?: string } | undefined) =>
+                err?.message !== 'Checking availability..' &&
+                err?.message !== 'This username is already taken',
+            ) ?? []),
+            { message: 'This username is already taken' },
+          ],
+        },
+        isValid: false,
+        isValidating: false,
+      }));
       return;
     }
 
