@@ -5,7 +5,6 @@ import { Skeleton } from '@mui/material';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { BaseCard } from '@nebula-library/components/BaseCard';
 import { getNoteFileUrl } from '@src/lib/note-files/noteFile';
