@@ -54,7 +54,13 @@ export const sectionRouter = createTRPCRouter({
       with: {
         files: {
           with: {
-            author: true,
+            author: {
+              columns: {
+                username: true,
+                firstName: true,
+                lastName: true,
+              },
+            },
           },
         },
       },
@@ -74,7 +80,13 @@ export const sectionRouter = createTRPCRouter({
         with: {
           files: {
             with: {
-              author: true,
+              author: {
+                columns: {
+                  username: true,
+                  firstName: true,
+                  lastName: true,
+                },
+              },
             },
           },
         },
@@ -96,7 +108,13 @@ export const sectionRouter = createTRPCRouter({
         with: {
           files: {
             with: {
-              author: true,
+              author: {
+                columns: {
+                  username: true,
+                  firstName: true,
+                  lastName: true,
+                },
+              },
             },
           },
         },
@@ -122,7 +140,13 @@ export const sectionRouter = createTRPCRouter({
         with: {
           files: {
             with: {
-              author: true,
+              author: {
+                columns: {
+                  username: true,
+                  firstName: true,
+                  lastName: true,
+                },
+              },
             },
           },
         },
