@@ -55,6 +55,7 @@ export default function NoteInfoPanel({ file }: NoteInfoPanelProps) {
             {isAuthor && (
               <NoteDeleteButton
                 fileId={file.id}
+                returnToPreviousPage
                 fallbackHref={
                   file.section
                     ? `/notes/${file.section.prefix}/${file.section.number}`

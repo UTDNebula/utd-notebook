@@ -13,11 +13,13 @@ import { useTRPC } from '@src/lib/trpc/react';
 type NoteDeleteButtonProps = {
   fileId: string;
   fallbackHref?: string;
+  returnToPreviousPage?: boolean;
 };
 
 export default function NoteDeleteButton({
   fileId,
   fallbackHref,
+  returnToPreviousPage = false,
 }: NoteDeleteButtonProps) {
   const [open, setOpen] = useState(false);
   const api = useTRPC();
@@ -58,6 +60,11 @@ export default function NoteDeleteButton({
             {
               onSuccess: () => {
                 setOpen(false);
+                if (returnToPreviousPage && window.history.length > 1) {
+                  router.back();
+                  return;
+                }
+
                 if (!fallbackHref) {
                   setSnackbar({
                     message: 'Note deleted. Returning to the home page.',
