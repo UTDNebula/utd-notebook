@@ -1,5 +1,6 @@
 import { and, avg, count, eq, isNotNull } from 'drizzle-orm';
 import { z } from 'zod';
+import { fileColumnsWithoutTranscript } from '@src/server/db/schema/file';
 import { userMetadataToNotes } from '@src/server/db/schema/savedNote';
 import { createTRPCRouter, protectedProcedure, publicProcedure } from '../trpc';
 
@@ -68,6 +69,7 @@ export const savedNoteRouter = createTRPCRouter({
       ),
       with: {
         file: {
+          columns: fileColumnsWithoutTranscript,
           with: {
             section: true,
             author: {
@@ -104,6 +106,7 @@ export const savedNoteRouter = createTRPCRouter({
         ),
         with: {
           file: {
+            columns: fileColumnsWithoutTranscript,
             with: {
               section: true,
               author: {

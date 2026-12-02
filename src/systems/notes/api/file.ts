@@ -1,9 +1,5 @@
-import {
-  MAX_NOTE_BYTES,
-  NOTE_MIME_TYPE,
-  noteIdSchema,
-} from '@src/lib/note-files/noteFile';
-import { callStorageAPI } from '@src/server/storage';
+import { NOTE_MIME_TYPE, noteIdSchema } from '@src/lib/note-files/noteFile';
+import { downloadNotePdf } from '@src/server/storage';
 
 const errorResponse = (message: string, status: number) =>
   new Response(message, {
@@ -26,62 +22,17 @@ export async function GET(
     return errorResponse('File storage is unavailable.', 503);
 
   try {
-    const meta = await callStorageAPI('GET', parsed.data);
-    if (
-      meta.message !== 'success' ||
-      meta.data.content_type !== NOTE_MIME_TYPE
-    ) {
-      return errorResponse(
-        'This note has no valid PDF. Please upload it again.',
-        404,
-      );
-    }
-
-    // Ignore legacy publicUrl values and never follow redirects to other sites.
-    const upstream = await fetch(meta.data.public_url, {
-      redirect: 'error',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(15000),
-    });
-    const contentType = upstream.headers
-      .get('content-type')
-      ?.split(';')[0]
-      ?.trim();
-    if (!upstream.ok || contentType !== NOTE_MIME_TYPE || !upstream.body) {
-      await upstream.body?.cancel();
-      return errorResponse(
-        'This note has no valid PDF. Please upload it again.',
-        404,
-      );
-    }
-
-    // Bound memory even if the storage response omits or lies about its length.
-    const reader = upstream.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_NOTE_BYTES) {
-        await reader.cancel();
+    const result = await downloadNotePdf(parsed.data);
+    if (!result.ok) {
+      if (result.reason === 'too-large') {
         return errorResponse('This note exceeds the file size limit.', 413);
       }
-      chunks.push(value);
-    }
-
-    const pdf = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      pdf.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    if (new TextDecoder().decode(pdf.subarray(0, 5)) !== '%PDF-') {
       return errorResponse(
         'This note has no valid PDF. Please upload it again.',
-        415,
+        result.reason === 'not-pdf' ? 415 : 404,
       );
     }
+    const { pdf } = result;
 
     // Stream the validated bytes so files near 5 MB work on serverless hosts.
     let sent = 0;

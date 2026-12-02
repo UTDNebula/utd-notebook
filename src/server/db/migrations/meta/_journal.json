@@ -57,6 +57,13 @@
       "when": 1788391245464,
       "tag": "0007_add_account_issuer",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795717132580,
+      "tag": "0008_add_file_transcript",
+      "breakpoints": true
     }
   ]
 }
