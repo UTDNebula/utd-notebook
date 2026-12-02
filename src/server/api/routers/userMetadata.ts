@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { type personalCats } from '@src/lib/modules/navigation/categories';
@@ -16,13 +16,16 @@ const byUsernameSchema = z.object({ username: z.string().trim().min(1) });
 const updateByIdSchema = z.object({
   updateUser: insertUserMetadata.partial().omit({ id: true }),
 });
-const nameSchema = z.object({
-  name: z.string().default(''),
-});
 
 export const userMetadataRouter = createTRPCRouter({
   byId: protectedProcedure.input(byIdSchema).query(async ({ input, ctx }) => {
     const { id } = input;
+
+    // only own row allowed, row has private fields
+    if (id !== ctx.session.user.id) {
+      throw new TRPCError({ code: 'FORBIDDEN' });
+    }
+
     const userMetadata = await ctx.db.query.userMetadata.findFirst({
       where: (userMetadata) => eq(userMetadata.id, id),
     });
@@ -48,8 +51,11 @@ export const userMetadataRouter = createTRPCRouter({
         },
       });
 
+      // public profile only, no contactEmail/major/etc
       return {
-        ...profile,
+        username: profile.username,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
         name: user?.name ?? null,
         image: user?.image ?? null,
       };
@@ -123,16 +129,6 @@ export const userMetadataRouter = createTRPCRouter({
     await ctx.db.delete(users).where(eq(users.id, user.id));
     await ctx.db.delete(userMetadata).where(eq(userMetadata.id, user.id));
   }),
-  searchByName: publicProcedure
-    .input(nameSchema)
-    .query(async ({ input, ctx }) => {
-      const users = ctx.db.query.userMetadata.findMany({
-        where: sql`CONCAT(${userMetadata.firstName},' ',${
-          userMetadata.lastName
-        }) ilike ${'%' + input.name + '%'}`,
-      });
-      return await users;
-    }),
   usernameExists: publicProcedure
     .input(z.object({ username: z.string() }))
     .query(async ({ input, ctx }) => {

@@ -118,7 +118,7 @@ export type SectionWithFiles = z.infer<typeof sectionWithFiles>;
 ========================= */
 
 export const sectionWithFilesWithUserMetadata = selectSection.extend({
-  files: z.array(selectFileWithUserMetadata),
+  files: z.array(selectFileWithAuthorPreview),
 });
 
 export type SectionWithFilesWithUserMetadata = z.infer<
