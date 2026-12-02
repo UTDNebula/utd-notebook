@@ -7,9 +7,20 @@ import { useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
 import { useState } from 'react';
 import Confirmation from '@src/lib/components/Confirmation';
+import { setSnackbar } from '@src/lib/modules/snackbar/Snackbar';
 import { useTRPC } from '@src/lib/trpc/react';
 
-export default function NoteDeleteButton({ fileId }: { fileId: string }) {
+type NoteDeleteButtonProps = {
+  fileId: string;
+  fallbackHref?: string;
+  returnToPreviousPage?: boolean;
+};
+
+export default function NoteDeleteButton({
+  fileId,
+  fallbackHref,
+  returnToPreviousPage = false,
+}: NoteDeleteButtonProps) {
   const [open, setOpen] = useState(false);
   const api = useTRPC();
   const router = useRouter();
@@ -51,7 +62,23 @@ export default function NoteDeleteButton({ fileId }: { fileId: string }) {
             {
               onSuccess: () => {
                 setOpen(false);
-                router.refresh();
+                if (returnToPreviousPage && window.history.length > 1) {
+                  router.back();
+                  return;
+                }
+
+                if (!fallbackHref) {
+                  setSnackbar({
+                    message: 'Note deleted. Returning to the home page.',
+                    type: 'warning',
+                    autoHideDuration: true,
+                    closeOn: ['timeout', 'escapeKeyDown', 'dismiss'],
+                  });
+                  router.replace('/');
+                  return;
+                }
+
+                router.replace(fallbackHref);
               },
             },
           );
