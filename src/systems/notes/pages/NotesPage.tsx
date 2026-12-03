@@ -5,6 +5,7 @@ import FilesGrid from '@src/systems/notes/components/FilesGrid';
 import HandwrittenFilter from '@src/systems/notes/components/Filters';
 import LinkCard from '@src/systems/notes/components/LinkCard';
 import SectionHeader from '@src/systems/notes/components/SectionHeader';
+import UploadNotes from '@src/systems/notes/components/UploadNotes';
 import {
   noteQueryToDescription,
   noteQueryToTitle,
@@ -140,6 +141,17 @@ function filterSections(
   }));
 }
 
+function buildUploadQuery(query: NoteQuery): string {
+  switch (query.type) {
+    case 'course':
+      return `${query.prefix} ${query.number}`;
+    case 'professor':
+      return `${query.profFirst} ${query.profLast}`;
+    case 'courseAndProfessor':
+      return `${query.prefix} ${query.number} ${query.profFirst} ${query.profLast}`;
+  }
+}
+
 export default async function NotesPage({
   params,
   searchParams,
@@ -176,7 +188,10 @@ export default async function NotesPage({
         breadcrumbs={buildBreadcrumbs(displayQuery)}
       />
 
-      <HandwrittenFilter />
+      <div className="flex flex-wrap items-center gap-4">
+        <HandwrittenFilter />
+        <UploadNotes query={buildUploadQuery(displayQuery)} />
+      </div>
 
       {fileCount === 0 ? (
         <EmptyStateCard
