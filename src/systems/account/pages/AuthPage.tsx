@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { UTDNotebookLogoStandalone } from '@src/lib/icons/UTDNotebookLogo';
+import NotebookLogoStandalone from '@nebula-library/components/logos/NotebookLogo';
 import { RegisterModalContents } from '@src/lib/modules/registerModal/RegisterModal';
 import { auth } from '@src/server/auth';
 
@@ -35,7 +35,7 @@ export default async function Auth(props: {
             className="font-display flex items-center gap-2 text-white drop-shadow-[0_0_4px_rgb(0_0_0_/_0.4)] select-none"
           >
             <div className="flex flex-row items-center">
-              <UTDNotebookLogoStandalone className="h-10 w-auto fill-white" />
+              <NotebookLogoStandalone className="h-10 w-auto fill-white" />
             </div>
             <div className="flex flex-col">
               <span className="text-lg leading-5 font-bold whitespace-nowrap md:text-xl">

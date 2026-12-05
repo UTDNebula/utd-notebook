@@ -1,4 +1,4 @@
-import { BaseCard } from '@nebula-library/components/BaseCard';
+import BaseCard from '@nebula-library/components/BaseCard';
 import Breadcrumbs, {
   type BreadcrumbItem,
 } from '@src/lib/components/Breadcrumbs';

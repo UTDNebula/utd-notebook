@@ -1,4 +1,4 @@
-import NebulaLogo from '@src/lib/icons/NebulaLogo';
+import NebulaLogo from '@nebula-library/components/logos/NebulaLogo';
 import { HOME_PAGE_GRADIENT_CLASS } from '@src/lib/styles/gradients';
 import Header from '@src/systems/search/components/Header';
 import SearchBar from '@src/systems/search/components/SearchBar';
