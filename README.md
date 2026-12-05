@@ -87,19 +87,25 @@ Please include details about what issue you are addressing with the pull request
 
 ### Nebula Library
 
-When working in the `src/nebula-library` folder, you are working in a shared component library that is part of a nested Git repository. Follow these steps to create a secondary **pull request** (PR) for your library changes:
+When working in the `src/nebula-library` folder, you are working in a shared component library that is part of a nested Git repository.
+
+Follow these steps to create a secondary **pull request** (PR) for your library changes:
 
 #### 1. Checkout a branch
 
+Create a branch in the Nebula Library nested Git repository.:
+
 ```bash
 cd src/nebula-library
-# Replace <feature-name> with a branch name
-git checkout -b feature/<feature-name>
+# Replace <branch-name> with a branch name that follows our branch naming conventions
+git checkout -b <branch-name>
 ```
 
 #### 2. Make your changes in the `src/nebula-library` folder
 
 #### 3. Push your changes
+
+After pushing your changes, return to UTD Notebook's main Git repository
 
 ```bash
 git push
@@ -116,8 +122,8 @@ Wait for your PR to be approved.
 > In the meantime, you can make a regular PR on the [UTD Notebook repository](https://github.com/UTDNebula/utd-notebook). Its checks and build may not pass without your changes in `src/nebula-library`, so you can switch the branch and push with the following commands:
 >
 > ```bash
-> # Replace <feature-name> with the feature name you used in step 1
-> git submodule set-branch --branch feature/<feature-name> src/nebula-library
+> # Replace <branch-name> with the branch name you used in step 1
+> git submodule set-branch --branch <branch-name> src/nebula-library
 > git push
 > ```
 >
@@ -133,5 +139,7 @@ Pull your changes from the library and push them to Notebook. Then make a regula
 
 ```bash
 git submodule update --recursive --remote
+git add .
+git commit -m "Update nebula-library"
 git push
 ```
