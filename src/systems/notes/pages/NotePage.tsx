@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { BaseCard } from '@nebula-library/components/BaseCard';
+import BaseCard from '@nebula-library/components/BaseCard';
 import { getNoteFileUrl } from '@src/lib/note-files/noteFile';
 import { api } from '@src/lib/trpc/server';
 import { addVersionToFile } from '@src/lib/utils/fileCacheBust';

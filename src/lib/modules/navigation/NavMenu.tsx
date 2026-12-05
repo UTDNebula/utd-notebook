@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { UTDNotebookLogoCombination } from '@src/lib/icons/UTDNotebookLogo';
+import { NotebookLogoCombination } from '@nebula-library/components/logos/NotebookLogo';
 import { mainCats, moreCats, type personalCats } from './categories';
 import SidebarItems from './SidebarItems';
 
@@ -15,12 +15,16 @@ const NavMenu = ({ userCapabilites }: NavMenuProps) => {
       {/* Logo Section */}
       <div className="flex w-full justify-center pt-14 pb-14">
         <Link className="flex items-center gap-2" href="/">
-          <UTDNotebookLogoCombination
+          <NotebookLogoCombination
             duotone
             className="h-16 w-auto"
-            slotClassNames={{
-              nebulaLogo: 'fill-haiti dark:fill-white',
-              projectLogo: 'fill-royal dark:fill-cornflower-300',
+            slotProps={{
+              nebulaLogo: {
+                className: 'fill-haiti dark:fill-white',
+              },
+              projectLogo: {
+                className: 'fill-royal dark:fill-cornflower-300',
+              },
             }}
           />
           <h1 className="font-display text-2xl font-bold">UTD NOTEBOOK</h1>

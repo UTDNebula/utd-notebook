@@ -7,7 +7,7 @@ import gradientBG from '@public/navbar-gradient.png';
 import Image from 'next/image';
 import Link from 'next/link';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { UTDNotebookLogoStandalone } from '@src/lib/icons/UTDNotebookLogo';
+import NotebookLogoStandalone from '@nebula-library/components/logos/NotebookLogo';
 import { ProfileDropDown } from './ProfileDropDown';
 
 /**
@@ -174,7 +174,7 @@ export const BaseHeader = ({
                     <div
                       className={`flex flex-row items-center ${logoVisibility === true ? 'max-sm:hidden' : ''}`}
                     >
-                      <UTDNotebookLogoStandalone
+                      <NotebookLogoStandalone
                         className={`h-10 w-auto ${
                           color?.startsWith('light')
                             ? 'fill-white'
